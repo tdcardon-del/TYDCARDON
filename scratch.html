@@ -1,102 +1,149 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-    <title>Scratch Page</title>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Wakesurfing | Ty Cardon</title>
     <link rel="stylesheet" href="styles.css">
 </head>
 <body>
 
-<div class="navbar">
-    <a href="index.html">Home</a>
-    <a href="resume.html">Resume</a>
-    <a href="about.html">About</a>
-    <a href="app.html">Web App</a>
+<div class="topnav">
+    <a href="index.html">Home / R&eacute;sum&eacute;</a>
+    <a href="#gear">Gear</a>
+    <a href="#video">Video</a>
+    <a href="#data">Data</a>
+    <a href="app.html">Web App: Wake Rider</a>
 </div>
 
-<div class="container">
+<div class="hero" id="top">
+    <h1>Wakesurfing: My Favorite Day on the Water</h1>
+    <p>Arizona lakes, a good boat, and a wave that never ends.</p>
+</div>
 
-    <h1>My Passion: Wakesurfing</h1>
+<div class="wrapper">
 
-    <a id="top"></a>
-
-    <div class="block">
-        <h2>Why I Love It</h2>
-        <p>Wakesurfing is my favorite hobby because it combines water, balance, and adrenaline.</p>
+    <div class="toc">
+        <strong>Jump to a section:</strong>
+        <a href="#why">Why I love it</a> &middot;
+        <a href="#gear">How to get started</a> &middot;
+        <a href="#video">Watch it</a> &middot;
+        <a href="#data">The data</a>
     </div>
 
-    <!-- LIST REQUIREMENT -->
-    <div class="block">
-        <h2>What You Need</h2>
+    <div class="row">
+        <div class="left-col">
+            <div class="card" id="why">
+                <h2>Why I Love It</h2>
+                <p>I grew up in Arizona, where summer means getting out on the lake as early as possible before the heat sets in. Wakesurfing is my favorite way to spend those mornings &mdash; once you drop the rope, it's just you, the board, and an endless wave behind the boat.</p>
+                <p>It mixes balance, timing, and a little adrenaline, but it's also low-key enough that the whole family can take turns. I've logged more than 500 hours as a boat captain, so I've spent plenty of time on both ends of the wave.</p>
+            </div>
+        </div>
+        <div class="right-col">
+            <div class="card">
+                <img class="photo" src="wakesurfing.JPG" alt="Ty wakesurfing on an Arizona lake">
+                <p class="caption">Riding the wave on an Arizona lake.</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="card" id="gear">
+        <h2>How to Get Started</h2>
         <ol>
-            <li>Board</li>
-            <li>Boat</li>
-            <li>Rope</li>
+            <li>Get the right boat
+                <ul>
+                    <li>An inboard wake boat (never a boat with an exposed outboard prop)</li>
+                    <li>Ballast tanks or bags to make a bigger wave</li>
+                    <li>A surf system or wedge to shape the wave to one side</li>
+                </ul>
+            </li>
+            <li>Pick your gear
+                <ul>
+                    <li>A surf-style board for beginners (bigger and more stable)</li>
+                    <li>A thick wakesurf rope with a handle</li>
+                    <li>A Coast Guard approved life jacket</li>
+                </ul>
+            </li>
+            <li>Learn the basics
+                <ul>
+                    <li>Start in the water with heels on the board</li>
+                    <li>Let the boat pull you up slowly &mdash; don't pull on the rope</li>
+                    <li>Find the "sweet spot" of the wave, then toss the rope</li>
+                </ul>
+            </li>
+            <li>Stay safe: keep a spotter on board and always turn the engine off near a swimmer.</li>
         </ol>
     </div>
 
-    <!-- IMAGE REQUIREMENT -->
-    <div class="block">
-        <h2>My Photos</h2>
-        <img src="wakesurfing.JPG" width="300">
+    <div class="row">
+        <div class="left-col">
+            <div class="card" id="video">
+                <h2>Watch It</h2>
+                <div class="video-box">
+                    <iframe src="https://www.youtube.com/embed/OH7U0SngM1w"
+                            title="Wakesurfing video"
+                            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                            referrerpolicy="strict-origin-when-cross-origin"
+                            allowfullscreen></iframe>
+                </div>
+            </div>
+        </div>
+        <div class="right-col">
+            <div class="card">
+                <h2>Where It Started</h2>
+                <img class="photo" src="az-waterfall.jpg" alt="Arizona waterfall">
+                <p class="caption">Arizona has more water than people think.</p>
+            </div>
+        </div>
     </div>
 
-    <!-- YOUTUBE REQUIREMENT -->
-    <div class="block">
-    <h2>Watch My Favorite Wakesurf Video</h2>
-
-    <div style="position: relative; padding-bottom: 56.25%; height: 0; overflow: hidden;">
-        <a href="https://www.youtube.com/watch?v=OH7U0SngM1w" target="_blank">
-        <img src="https://img.youtube.com/vi/OH7U0SngM1w/maxresdefault.jpg" width="100%">
-    </a>
-
-    <p>Click the image to watch the video.</p>
+    <div class="card" id="data">
+        <h2>The Data: Popular Water Sports</h2>
+        <p>This live Tableau Public dashboard compares participation in water sports like surfing, water skiing, and boating. Hover over the bubbles to explore it.</p>
+        <div class="tableau-box">
+            <div class="tableauPlaceholder" id="vizWatersports" style="position: relative">
+                <noscript>
+                    <a href="https://public.tableau.com/views/watersportsmale/Dashboard1"><img alt="Water sports dashboard" src="https://public.tableau.com/static/images/wa/watersportsmale/Dashboard1/1_rss.png" style="border: none"></a>
+                </noscript>
+                <object class="tableauViz" style="display:none;">
+                    <param name="host_url" value="https%3A%2F%2Fpublic.tableau.com%2F">
+                    <param name="embed_code_version" value="3">
+                    <param name="site_root" value="">
+                    <param name="name" value="watersportsmale/Dashboard1">
+                    <param name="tabs" value="no">
+                    <param name="toolbar" value="yes">
+                    <param name="static_image" value="https://public.tableau.com/static/images/wa/watersportsmale/Dashboard1/1.png">
+                    <param name="animate_transition" value="yes">
+                    <param name="display_static_image" value="yes">
+                    <param name="display_spinner" value="yes">
+                    <param name="display_overlay" value="yes">
+                    <param name="display_count" value="yes">
+                    <param name="language" value="en-US">
+                </object>
+            </div>
+        </div>
+        <script>
+            var divElement = document.getElementById("vizWatersports");
+            var vizElement = divElement.getElementsByTagName("object")[0];
+            vizElement.style.width = "100%";
+            vizElement.style.height = (divElement.offsetWidth * 0.75) + "px";
+            var scriptElement = document.createElement("script");
+            scriptElement.src = "https://public.tableau.com/javascripts/api/viz_v1.js";
+            vizElement.parentNode.insertBefore(scriptElement, vizElement);
+        </script>
     </div>
-</div>
 
-    <!-- TABLEAU (replace link with yours) -->
-    <div class='tableauPlaceholder' id='viz1776457335963' style='position: relative; width: 100%; max-width: 800px; margin: auto;'>
-    <noscript>
-        <a href='#'>
-            <img alt='Dashboard 1'
-                 src='https://public.tableau.com/static/images/wa/watersportsmale/Dashboard1/1_rss.png'
-                 style='border: none; width: 100%;' />
-        </a>
-    </noscript>
-
-    <object class='tableauViz' style='display:none; width: 100%; height: 700px;'>
-        <param name='host_url' value='https%3A%2F%2Fpublic.tableau.com%2F' />
-        <param name='embed_code_version' value='3' />
-        <param name='site_root' value='' />
-        <param name='name' value='watersportsmale/Dashboard1' />
-        <param name='tabs' value='no' />
-        <param name='toolbar' value='yes' />
-        <param name='static_image' value='https://public.tableau.com/static/images/wa/watersportsmale/Dashboard1/1.png' />
-        <param name='animate_transition' value='yes' />
-        <param name='display_static_image' value='yes' />
-        <param name='display_spinner' value='yes' />
-        <param name='display_overlay' value='yes' />
-        <param name='display_count' value='yes' />
-        <param name='language' value='en-US' />
-    </object>
-</div>
-
-<script type='text/javascript'>
-    var divElement = document.getElementById('viz1776457335963');
-    var vizElement = divElement.getElementsByTagName('object')[0];
-
-    var scriptElement = document.createElement('script');
-    scriptElement.src = 'https://public.tableau.com/javascripts/api/viz_v1.js';
-
-    vizElement.parentNode.insertBefore(scriptElement, vizElement);
-</script>
-
-    <!-- ANCHOR BACK -->
-    <div class="block">
-        <a href="#top" class="btn">Back to Top</a>
-        <a href="index.html" class="btn">Back to Home</a>
+    <div class="center">
+        <a class="button" href="#top">Back to Top</a>
+        <a class="button" href="index.html">Back to My R&eacute;sum&eacute;</a>
+        <a class="button" href="app.html">Play Wake Rider</a>
     </div>
 
 </div>
+
+<footer>
+    Built from scratch by Ty Cardon &middot; IS 201
+</footer>
 
 </body>
 </html>
