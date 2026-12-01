@@ -1,64 +1,557 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-    <title>Game App</title>
-    <link rel="stylesheet" href="styles.css">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wake Rider | Ty Cardon</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: "Trebuchet MS", Helvetica, Arial, sans-serif;
+    background: #0b3c5d;
+    color: #ffffff;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    min-height: 100vh;
+  }
+  nav {
+    width: 100%;
+    display: flex;
+    justify-content: center;
+    gap: 24px;
+    padding: 12px;
+    background: #072a42;
+  }
+  nav a { color: #ffffff; font-weight: bold; text-decoration: none; }
+  nav a:hover { color: #7fd3f7; }
+  h1 { margin: 14px 0 4px; font-family: Georgia, serif; letter-spacing: 1px; }
+  .sub { margin: 0 0 10px; color: #bfe6f7; font-size: 0.95em; text-align: center; padding: 0 12px; }
+  .hud {
+    display: flex; gap: 18px; flex-wrap: wrap; justify-content: center;
+    font-weight: bold; margin-bottom: 8px;
+  }
+  .hud > span { background: #072a42; padding: 6px 12px; border-radius: 8px; }
+  .game-wrap { position: relative; width: min(480px, 96vw); }
+  canvas {
+    width: 100%;
+    display: block;
+    border-radius: 12px;
+    box-shadow: 0 6px 20px rgba(0,0,0,0.35);
+    touch-action: none;
+  }
+  .overlay {
+    position: absolute; inset: 0;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    background: rgba(7, 42, 66, 0.86);
+    border-radius: 12px; text-align: center; padding: 20px;
+  }
+  .overlay h2 { font-family: Georgia, serif; font-size: 2em; margin: 0 0 8px; }
+  .overlay p { margin: 6px 0; color: #d8f1fb; max-width: 360px; }
+  .hidden { display: none; }
+  button {
+    font: inherit; font-weight: bold; cursor: pointer;
+    background: #1f9fd6; color: #ffffff; border: none;
+    padding: 10px 18px; border-radius: 8px; margin: 6px;
+  }
+  button:hover { background: #157aa6; }
+  .boats { display: flex; flex-wrap: wrap; justify-content: center; }
+  .boats button.selected { background: #f5a623; color: #072a42; }
+  .controls { display: flex; gap: 10px; margin: 10px 0 20px; }
+  .controls button { width: 90px; padding: 14px 0; font-size: 1.1em; }
+  .meter { width: 120px; height: 12px; background: #072a42; border-radius: 6px; overflow: hidden; display: inline-block; vertical-align: middle; }
+  .meter div { height: 100%; background: #f5a623; width: 100%; transition: width 0.1s; }
+  .how { max-width: 480px; padding: 0 14px 30px; color: #d8f1fb; font-size: 0.92em; }
+  .how li { margin-bottom: 4px; }
+</style>
 </head>
 <body>
 
-<div class="navbar">
-    <a href="index.html">Home</a>
-    <a href="scratch.html">Scratch</a>
+<nav>
+  <a href="index.html">R&eacute;sum&eacute;</a>
+  <a href="scratch.html">Wakesurfing Page</a>
+</nav>
+
+<h1>&#127940; Wake Rider</h1>
+<p class="sub">Stay in the pocket, dodge the lake junk, and land spins for big points.</p>
+
+<div class="hud">
+  <span>Score: <b id="score">0</b></span>
+  <span>Best: <b id="best">0</b></span>
+  <span>Lives: <b id="lives">&#10084;&#10084;&#10084;</b></span>
+  <span>Momentum <span class="meter"><div id="momentum"></div></span></span>
 </div>
 
-<div class="container">
+<div class="game-wrap">
+  <canvas id="game" width="480" height="640"></canvas>
 
-    <h1>Guess the Number Game</h1>
+  <div class="overlay" id="startScreen">
+    <h2>Wake Rider</h2>
+    <p>Pick your boat. Faster boats make a bigger wave &mdash; more points, less time to react.</p>
+    <div class="boats" id="boatPicker">
+      <button data-boat="0" class="selected">Family Cruiser</button>
+      <button data-boat="1">Pro Wake Boat</button>
+      <button data-boat="2">Lake Powell Legend</button>
+    </div>
+    <button id="startBtn">Drop the Rope &#9654;</button>
+    <p style="font-size:0.85em">&larr; &rarr; or A / D to carve &middot; Space to spin &middot; P to pause</p>
+  </div>
 
-    <p>Pick a number between 1 and 10</p>
+  <div class="overlay hidden" id="endScreen">
+    <h2 id="endTitle">Wiped Out!</h2>
+    <p id="endText"></p>
+    <button id="againBtn">Ride Again</button>
+  </div>
+</div>
 
-    <input type="number" id="guess">
-    <button onclick="checkGuess()" class="btn">Submit</button>
+<div class="controls">
+  <button id="leftBtn">&larr;</button>
+  <button id="spinBtn">Spin</button>
+  <button id="rightBtn">&rarr;</button>
+</div>
 
-    <p id="result"></p>
-
-    <h3>Score: <span id="score">0</span></h3>
-    <h3>Attempts: <span id="attempts">0</span></h3>
-
+<div class="how">
+  <strong>How to play</strong>
+  <ul>
+    <li>The surfable wave is on one side of the boat's wake. Stay inside the glowing <b>pocket</b> to keep your momentum up and earn points.</li>
+    <li>Drift out of the pocket and your momentum drains &mdash; hit zero and you fall.</li>
+    <li>Watch for <b>WAVE TRANSFER</b>: the wave switches sides, so cut across the wake fast.</li>
+    <li>Press <b>Spin</b> while in the pocket to land a 360. Chain spins for a combo multiplier.</li>
+    <li>Grab &#11088; stars for bonus points. Avoid buoys and driftwood.</li>
+  </ul>
 </div>
 
 <script>
-let answer = Math.floor(Math.random() * 10) + 1;
+// ---------- Setup ----------
+const canvas = document.getElementById("game");
+const ctx = canvas.getContext("2d");
+const W = canvas.width, H = canvas.height;
 
-let score = 0;
-let attempts = 0;
+const BOATS = [
+  { name: "Family Cruiser",     speed: 2.6, pocket: 78, pointMult: 1.0, color: "#ffffff" },
+  { name: "Pro Wake Boat",      speed: 3.4, pocket: 64, pointMult: 1.5, color: "#f5a623" },
+  { name: "Lake Powell Legend", speed: 4.3, pocket: 52, pointMult: 2.2, color: "#e5484d" }
+];
+
+let boatChoice = 0;
+let state = "menu";       // menu | playing | paused | over
+let best = 0;
+try { best = parseInt(localStorage.getItem("wakeRiderBest") || "0", 10) || 0; } catch (e) { best = 0; }
+document.getElementById("best").textContent = best;
+
+let game;
+const keys = { left: false, right: false };
 
 function newGame() {
-    answer = Math.floor(Math.random() * 10) + 1;
-    document.getElementById("guess").value = "";
-    document.getElementById("result").innerHTML = "";
+  const boat = BOATS[boatChoice];
+  game = {
+    boat: boat,
+    t: 0,
+    speed: boat.speed,
+    score: 0,
+    lives: 3,
+    momentum: 100,
+    boatX: W / 2,
+    riderX: W / 2 + 70,
+    riderVX: 0,
+    side: 1,                 // 1 = wave on right, -1 = left
+    nextTransfer: 900,
+    transferWarn: 0,
+    spin: 0,                 // frames left in spin
+    combo: 1,
+    comboTimer: 0,
+    invincible: 0,
+    objects: [],
+    ripples: [],
+    popups: [],
+    spawnTimer: 60
+  };
+  for (let i = 0; i < 40; i++) {
+    game.ripples.push({ x: Math.random() * W, y: Math.random() * H, len: 8 + Math.random() * 14 });
+  }
+  updateHud();
 }
 
-function checkGuess() {
-    let guess = Number(document.getElementById("guess").value);
+// ---------- Input ----------
+document.addEventListener("keydown", function (e) {
+  if (e.key === "ArrowLeft" || e.key === "a" || e.key === "A") keys.left = true;
+  if (e.key === "ArrowRight" || e.key === "d" || e.key === "D") keys.right = true;
+  if (e.code === "Space") { e.preventDefault(); trySpin(); }
+  if (e.key === "p" || e.key === "P") togglePause();
+});
+document.addEventListener("keyup", function (e) {
+  if (e.key === "ArrowLeft" || e.key === "a" || e.key === "A") keys.left = false;
+  if (e.key === "ArrowRight" || e.key === "d" || e.key === "D") keys.right = false;
+});
 
-    // count every attempt
-    attempts++;
-    document.getElementById("attempts").innerHTML = attempts;
+function holdButton(id, key) {
+  const b = document.getElementById(id);
+  const on = function (e) { e.preventDefault(); keys[key] = true; };
+  const off = function (e) { e.preventDefault(); keys[key] = false; };
+  b.addEventListener("pointerdown", on);
+  b.addEventListener("pointerup", off);
+  b.addEventListener("pointerleave", off);
+  b.addEventListener("pointercancel", off);
+}
+holdButton("leftBtn", "left");
+holdButton("rightBtn", "right");
+document.getElementById("spinBtn").addEventListener("pointerdown", function (e) { e.preventDefault(); trySpin(); });
 
-    if (guess === answer) {
-        score++;
-        document.getElementById("score").innerHTML = score;
+document.querySelectorAll("#boatPicker button").forEach(function (btn) {
+  btn.addEventListener("click", function () {
+    document.querySelectorAll("#boatPicker button").forEach(function (b) { b.classList.remove("selected"); });
+    btn.classList.add("selected");
+    boatChoice = parseInt(btn.dataset.boat, 10);
+  });
+});
 
-        document.getElementById("result").innerHTML = "Correct! 🎉 New number generated!";
+document.getElementById("startBtn").addEventListener("click", startGame);
+document.getElementById("againBtn").addEventListener("click", function () {
+  document.getElementById("endScreen").classList.add("hidden");
+  document.getElementById("startScreen").classList.remove("hidden");
+  state = "menu";
+});
 
-        setTimeout(newGame, 1200);
-    } 
-    else {
-        document.getElementById("result").innerHTML = "Try again!";
+function startGame() {
+  newGame();
+  document.getElementById("startScreen").classList.add("hidden");
+  state = "playing";
+}
+
+function togglePause() {
+  if (state === "playing") state = "paused";
+  else if (state === "paused") state = "playing";
+}
+
+// ---------- Game logic ----------
+function pocketCenter() {
+  return game.boatX + game.side * 72;
+}
+
+function inPocket() {
+  return Math.abs(game.riderX - pocketCenter()) < game.boat.pocket / 2;
+}
+
+function trySpin() {
+  if (state !== "playing" || game.spin > 0) return;
+  if (!inPocket()) { addPopup("Need the pocket!", game.riderX, 470, "#ffd2d2"); return; }
+  game.spin = 40;
+}
+
+function addPopup(text, x, y, color) {
+  game.popups.push({ text: text, x: x, y: y, life: 50, color: color || "#ffffff" });
+}
+
+function spawnObject() {
+  const r = Math.random();
+  let type;
+  if (r < 0.35) type = "star";
+  else if (r < 0.7) type = "buoy";
+  else type = "log";
+  // keep spawns near the action so the rider has to react
+  const x = Math.max(30, Math.min(W - 30, game.boatX + (Math.random() * 260 - 130)));
+  game.objects.push({ type: type, x: x, y: -30, w: type === "log" ? 70 : 24, h: type === "log" ? 16 : 24 });
+}
+
+function crash(reason) {
+  if (game.invincible > 0) return;
+  game.lives -= 1;
+  game.combo = 1;
+  game.spin = 0;
+  game.momentum = 100;
+  game.invincible = 120;
+  game.riderX = pocketCenter();
+  game.riderVX = 0;
+  addPopup(reason, W / 2, 300, "#ffb3b3");
+  if (game.lives <= 0) endGame();
+  updateHud();
+}
+
+function endGame() {
+  state = "over";
+  const s = Math.floor(game.score);
+  let msg = "You scored " + s + " points on the " + game.boat.name + ".";
+  if (s > best) {
+    best = s;
+    try { localStorage.setItem("wakeRiderBest", String(best)); } catch (e) {}
+    document.getElementById("endTitle").textContent = "New Best Ride!";
+    msg += " That's a new personal record!";
+  } else {
+    document.getElementById("endTitle").textContent = "Wiped Out!";
+    msg += " Your best is " + best + ".";
+  }
+  document.getElementById("endText").textContent = msg;
+  document.getElementById("best").textContent = best;
+  document.getElementById("endScreen").classList.remove("hidden");
+}
+
+function update() {
+  const g = game;
+  g.t += 1;
+  g.speed = g.boat.speed + g.t / 3000;   // slowly gets faster
+
+  // Boat weaves gently across the lake
+  g.boatX = W / 2 + Math.sin(g.t / 140) * 80 + Math.sin(g.t / 53) * 20;
+
+  // Wave transfer
+  g.nextTransfer -= 1;
+  if (g.nextTransfer === 120) g.transferWarn = 120;
+  if (g.transferWarn > 0) g.transferWarn -= 1;
+  if (g.nextTransfer <= 0) {
+    g.side *= -1;
+    g.nextTransfer = 700 + Math.floor(Math.random() * 500);
+    addPopup("WAVE TRANSFER!", W / 2, 260, "#ffe08a");
+  }
+
+  // Rider steering with a bit of carving momentum
+  const accel = 0.55;
+  if (keys.left) g.riderVX -= accel;
+  if (keys.right) g.riderVX += accel;
+  g.riderVX *= 0.9;
+  g.riderX += g.riderVX;
+  g.riderX = Math.max(20, Math.min(W - 20, g.riderX));
+
+  // Momentum + scoring
+  if (inPocket()) {
+    g.momentum = Math.min(100, g.momentum + 0.8);
+    g.score += 0.25 * g.boat.pointMult * g.speed;
+  } else {
+    g.momentum -= 0.9 + g.speed * 0.12;
+    if (g.momentum <= 0) crash("Fell off the wave!");
+  }
+
+  // Spins
+  if (g.spin > 0) {
+    g.spin -= 1;
+    if (g.spin === 0) {
+      if (inPocket()) {
+        const pts = Math.round(100 * g.combo * g.boat.pointMult);
+        g.score += pts;
+        addPopup("360! +" + pts + (g.combo > 1 ? " (x" + g.combo + ")" : ""), g.riderX, 450, "#ffe08a");
+        g.combo = Math.min(g.combo + 1, 5);
+        g.comboTimer = 240;
+      } else {
+        crash("Caught an edge on the spin!");
+      }
     }
-}
-</script>
+  }
+  if (g.comboTimer > 0) { g.comboTimer -= 1; if (g.comboTimer === 0) g.combo = 1; }
+  if (g.invincible > 0) g.invincible -= 1;
 
+  // Objects
+  g.spawnTimer -= 1;
+  if (g.spawnTimer <= 0) {
+    spawnObject();
+    g.spawnTimer = Math.max(28, 80 - g.t / 120) + Math.random() * 30;
+  }
+  const riderY = 470;
+  for (let i = g.objects.length - 1; i >= 0; i--) {
+    const o = g.objects[i];
+    o.y += g.speed * 1.6;
+    const hit = Math.abs(o.x - g.riderX) < (o.w / 2 + 10) && Math.abs(o.y - riderY) < (o.h / 2 + 14);
+    if (hit) {
+      if (o.type === "star") {
+        const pts = Math.round(50 * g.boat.pointMult);
+        g.score += pts;
+        addPopup("+" + pts, o.x, o.y, "#ffe08a");
+        g.objects.splice(i, 1);
+        continue;
+      } else if (g.invincible === 0) {
+        g.objects.splice(i, 1);
+        crash(o.type === "log" ? "Hit driftwood!" : "Clipped a buoy!");
+        if (state !== "playing") return;
+        continue;
+      }
+    }
+    if (o.y > H + 40) g.objects.splice(i, 1);
+  }
+
+  // Water ripples scroll by
+  g.ripples.forEach(function (r) {
+    r.y += g.speed * 1.6;
+    if (r.y > H) { r.y = -10; r.x = Math.random() * W; }
+  });
+
+  // Popups
+  for (let i = g.popups.length - 1; i >= 0; i--) {
+    g.popups[i].y -= 0.6;
+    g.popups[i].life -= 1;
+    if (g.popups[i].life <= 0) g.popups.splice(i, 1);
+  }
+
+  updateHud();
+}
+
+function updateHud() {
+  document.getElementById("score").textContent = Math.floor(game.score);
+  document.getElementById("lives").textContent = game.lives > 0 ? "❤".repeat(game.lives) : "-";
+  document.getElementById("momentum").style.width = Math.max(0, game.momentum) + "%";
+}
+
+// ---------- Drawing ----------
+function draw() {
+  const g = game;
+  // Water
+  const grad = ctx.createLinearGradient(0, 0, 0, H);
+  grad.addColorStop(0, "#1a8cc0");
+  grad.addColorStop(1, "#0e5f8a");
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, W, H);
+
+  // Ripples
+  ctx.strokeStyle = "rgba(255,255,255,0.18)";
+  ctx.lineWidth = 2;
+  g.ripples.forEach(function (r) {
+    ctx.beginPath();
+    ctx.moveTo(r.x, r.y);
+    ctx.lineTo(r.x + r.len, r.y);
+    ctx.stroke();
+  });
+
+  const boatY = 130;
+
+  // Wake "V" lines behind the boat
+  ctx.strokeStyle = "rgba(255,255,255,0.55)";
+  ctx.lineWidth = 4;
+  ctx.beginPath();
+  ctx.moveTo(g.boatX - 14, boatY + 40);
+  ctx.lineTo(g.boatX - 150, H);
+  ctx.moveTo(g.boatX + 14, boatY + 40);
+  ctx.lineTo(g.boatX + 150, H);
+  ctx.stroke();
+
+  // Surf wave on the active side
+  const pc = pocketCenter();
+  const waveGrad = ctx.createLinearGradient(pc - 80, 0, pc + 80, 0);
+  waveGrad.addColorStop(0, "rgba(255,255,255,0)");
+  waveGrad.addColorStop(0.5, "rgba(180,240,255,0.45)");
+  waveGrad.addColorStop(1, "rgba(255,255,255,0)");
+  ctx.fillStyle = waveGrad;
+  ctx.beginPath();
+  ctx.moveTo(g.boatX + g.side * 20, boatY + 50);
+  ctx.lineTo(pc - 70, H);
+  ctx.lineTo(pc + 70, H);
+  ctx.closePath();
+  ctx.fill();
+
+  // Pocket zone near the rider
+  const pocketOk = inPocket();
+  ctx.fillStyle = pocketOk ? "rgba(120,255,170,0.28)" : "rgba(255,220,120,0.25)";
+  ctx.fillRect(pc - g.boat.pocket / 2, 420, g.boat.pocket, 100);
+  ctx.strokeStyle = pocketOk ? "rgba(120,255,170,0.9)" : "rgba(255,220,120,0.9)";
+  ctx.lineWidth = 2;
+  ctx.strokeRect(pc - g.boat.pocket / 2, 420, g.boat.pocket, 100);
+
+  // Objects
+  g.objects.forEach(function (o) {
+    if (o.type === "star") {
+      ctx.font = "24px serif";
+      ctx.textAlign = "center";
+      ctx.fillText("⭐", o.x, o.y + 8);
+    } else if (o.type === "buoy") {
+      ctx.fillStyle = "#ff6b35";
+      ctx.beginPath(); ctx.arc(o.x, o.y, 12, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(o.x - 12, o.y - 3, 24, 6);
+    } else {
+      ctx.fillStyle = "#7a5230";
+      ctx.fillRect(o.x - o.w / 2, o.y - o.h / 2, o.w, o.h);
+      ctx.fillStyle = "#5a3a1f";
+      ctx.fillRect(o.x - o.w / 2, o.y - 2, o.w, 4);
+    }
+  });
+
+  // Boat (top-down)
+  ctx.save();
+  ctx.translate(g.boatX, boatY);
+  ctx.fillStyle = g.boat.color;
+  ctx.beginPath();
+  ctx.moveTo(0, -46);
+  ctx.quadraticCurveTo(26, -20, 22, 40);
+  ctx.lineTo(-22, 40);
+  ctx.quadraticCurveTo(-26, -20, 0, -46);
+  ctx.fill();
+  ctx.fillStyle = "#0b3c5d";
+  ctx.fillRect(-14, -6, 28, 22);
+  ctx.restore();
+
+  // Rope (only for the first moments of the ride)
+  if (g.t < 150) {
+    ctx.strokeStyle = "rgba(255,255,255,0.8)";
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.moveTo(g.boatX, boatY + 40);
+    ctx.lineTo(g.riderX, 460);
+    ctx.stroke();
+  }
+
+  // Rider
+  const riderY = 470;
+  const blink = g.invincible > 0 && Math.floor(g.invincible / 6) % 2 === 0;
+  if (!blink) {
+    ctx.save();
+    ctx.translate(g.riderX, riderY);
+    if (g.spin > 0) ctx.rotate((1 - g.spin / 40) * Math.PI * 2);
+    else ctx.rotate(g.riderVX * 0.05);
+    // board
+    ctx.fillStyle = "#f5a623";
+    ctx.beginPath();
+    ctx.ellipse(0, 0, 10, 24, 0, 0, Math.PI * 2);
+    ctx.fill();
+    // surfer
+    ctx.fillStyle = "#222222";
+    ctx.beginPath(); ctx.arc(0, -4, 7, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = "#f1c27d";
+    ctx.beginPath(); ctx.arc(0, -4, 4, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+  }
+
+  // Wave transfer warning arrow
+  if (g.transferWarn > 0 && Math.floor(g.transferWarn / 10) % 2 === 0) {
+    ctx.fillStyle = "#ffe08a";
+    ctx.font = "bold 22px Trebuchet MS, sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillText(g.side === 1 ? "← WAVE TRANSFER COMING" : "WAVE TRANSFER COMING →", W / 2, 240);
+  }
+
+  // Combo indicator
+  if (g.combo > 1) {
+    ctx.fillStyle = "#ffe08a";
+    ctx.font = "bold 18px Trebuchet MS, sans-serif";
+    ctx.textAlign = "left";
+    ctx.fillText("Combo x" + g.combo, 12, H - 16);
+  }
+
+  // Popups
+  ctx.textAlign = "center";
+  ctx.font = "bold 18px Trebuchet MS, sans-serif";
+  g.popups.forEach(function (p) {
+    ctx.globalAlpha = Math.min(1, p.life / 25);
+    ctx.fillStyle = p.color;
+    ctx.fillText(p.text, p.x, p.y);
+  });
+  ctx.globalAlpha = 1;
+
+  if (state === "paused") {
+    ctx.fillStyle = "rgba(7,42,66,0.7)";
+    ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = "#ffffff";
+    ctx.font = "bold 32px Georgia, serif";
+    ctx.fillText("Paused", W / 2, H / 2);
+    ctx.font = "16px Trebuchet MS, sans-serif";
+    ctx.fillText("Press P to keep riding", W / 2, H / 2 + 30);
+  }
+}
+
+// ---------- Main loop ----------
+newGame();
+function loop() {
+  if (state === "playing") update();
+  draw();
+  requestAnimationFrame(loop);
+}
+loop();
+</script>
 </body>
 </html>
